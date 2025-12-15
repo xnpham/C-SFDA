@@ -6,6 +6,7 @@ __pycache__/
 *.py[codz]
 *$py.class
 
+venv
 checkpoint/*
 data/*
 output/*

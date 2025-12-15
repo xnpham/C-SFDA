@@ -311,14 +311,14 @@ def train_csfda(train_loader, val_loader, model, optimizer, args):
     class_features = torch.zeros((mem_size, num_class, 256))
     probs_class    = torch.zeros((mem_size, num_class, num_class))
 
-    con_coeffs   = np.zeros(40000) 
-    loss_classes = torch.zeros(40000) 
-    loss_coefs   = torch.zeros(40000) 
-    con_losses   = torch.zeros(40000) 
-    unsupervised_losses    = torch.zeros(40000) 
-    total_losses = torch.zeros(40000) # New: Track total loss
-    uncertainty_thresholds = torch.zeros(40000) 
-    conf_thress = torch.zeros(40000) 
+    con_coeffs   = [] 
+    loss_classes = [] 
+    loss_coefs   = [] 
+    con_losses   = [] 
+    unsupervised_losses    = [] 
+    total_losses = [] # New: Track total loss
+    uncertainty_thresholds = [] 
+    conf_thress = [] 
     acc_classes = []
     accuracies  = []
     batch_accuracies = [] # New: Track overall batch accuracy
@@ -331,7 +331,6 @@ def train_csfda(train_loader, val_loader, model, optimizer, args):
     batch_acc_tot = 0
     batch_total_acc = 0
     unsel_samples = []
-    missed_images =  {'img_path': [], 'labels': []}
     ind = 0
 
     for epoch in range(args.learn.start_epoch, args.learn.epochs):
@@ -468,14 +467,22 @@ def train_csfda(train_loader, val_loader, model, optimizer, args):
             if not math.isnan(accuracy):
                 accuracy_tot += accuracy
                 total_acc += 1
-            accuracies.append((accuracy_tot/total_acc).cpu().item())
+            
+            if total_acc > 0:
+                accuracies.append((accuracy_tot/total_acc).cpu().item())
+            else:
+                accuracies.append(0.0)
 
             # Accuracy of ALL samples in batch
             acc_all = (pseudo_labels_w == labels_check).float().mean() * 100
             if not math.isnan(acc_all):
                 batch_acc_tot += acc_all
                 batch_total_acc += 1
-            batch_accuracies.append((batch_acc_tot/batch_total_acc).cpu().item())
+            
+            if batch_total_acc > 0:
+                batch_accuracies.append((batch_acc_tot/batch_total_acc).cpu().item())
+            else:
+                batch_accuracies.append(0.0)
 
 
                 ### Contrastive Learning ### 
@@ -515,14 +522,14 @@ def train_csfda(train_loader, val_loader, model, optimizer, args):
             optimizer.step()
 
                     ### Training Statistics ####
-            con_coeffs[ind] = con_coeff 
-            loss_classes[ind] = loss_cls.item()
-            loss_coefs[ind] = loss_coef
-            con_losses[ind]  = loss_contrast.item()
-            unsupervised_losses[ind] = loss_cls_rem.item()
-            total_losses[ind] = loss.item() # New: Track total loss
-            uncertainty_thresholds[ind] = uncer_th
-            conf_thress[ind] = conf_th
+            con_coeffs.append(con_coeff) 
+            loss_classes.append(loss_cls.item())
+            loss_coefs.append(loss_coef.item() if torch.is_tensor(loss_coef) else loss_coef)
+            con_losses.append(loss_contrast.item())
+            unsupervised_losses.append(loss_cls_rem.item() if torch.is_tensor(loss_cls_rem) else loss_cls_rem)
+            total_losses.append(loss.item()) # New: Track total loss
+            uncertainty_thresholds.append(uncer_th.item() if torch.is_tensor(uncer_th) else uncer_th)
+            conf_thress.append(conf_th.item() if torch.is_tensor(conf_th) else conf_th)
             sel_Samples.append(len(ind_keep))
             unsel_samples.append(len(ind_remove))
 
@@ -532,24 +539,22 @@ def train_csfda(train_loader, val_loader, model, optimizer, args):
             if i % args.learn.print_freq == 0:
                 progress.display(i)
 
-            missed_images['labels'].append(labels_check[ind_remove])
-
             if is_master(args) and (ind % 50 == 0):
                 # Plot training stats
                 current_stats = {
                     'pseudo_label_acc': accuracies,
                     'batch_acc': batch_accuracies,
-                    'ce_loss': loss_classes[:ind+1].cpu().numpy(),
-                    'con_loss': con_losses[:ind+1].cpu().numpy(),
-                    'prop_loss': unsupervised_losses[:ind+1].cpu().numpy(),
-                    'total_loss': total_losses[:ind+1].cpu().numpy(), # New: Pass total loss
+                    'ce_loss': loss_classes,
+                    'con_loss': con_losses,
+                    'prop_loss': unsupervised_losses,
+                    'total_loss': total_losses, # New: Pass total loss
                     'val_acc_mean': acc_classes,
                     'val_acc_per_class': per_class_accs,
                 }
                 plot_training_stats(current_stats, save_path="training_process.png")
 
                 # Save stats only every 50 iterations to save I/O
-                np.savez("training_stats.npz", pseudo_label_acc = accuracies, acc_class= acc_classes, conf = conf_thress.cpu().numpy(), unc = uncertainty_thresholds.cpu().numpy(), labeled_loss_coeff = loss_coefs.cpu().numpy(), con_coeff = con_coeffs, ce_loss = loss_classes.cpu().numpy(), con_loss = con_losses.cpu().numpy(), prop_loss = unsupervised_losses.cpu().numpy(), sel_Samples = sel_Samples , unsel_samples = unsel_samples)
+                np.savez("training_stats.npz", pseudo_label_acc = accuracies, acc_class= acc_classes, conf = conf_thress, unc = uncertainty_thresholds, labeled_loss_coeff = loss_coefs, con_coeff = con_coeffs, ce_loss = loss_classes, con_loss = con_losses, prop_loss = unsupervised_losses, sel_Samples = sel_Samples , unsel_samples = unsel_samples)
 
             ind += 1 
 
