@@ -1,0 +1,9 @@
+/var/spool/slurm/d/job59188/slurm_script: line 15: cd: /media02/nnthao15/Cuong/CProxy-SFDA/Office: No such file or directory
+
+EnvironmentLocationNotFound: Not a conda environment: /media02/nnthao15/Cuong/C-SFDA/Office/venv
+
+/media02/nnthao15/miniconda3/lib/python3.13/site-packages/torchvision/models/_utils.py:208: UserWarning: The parameter 'pretrained' is deprecated since 0.13 and may be removed in the future, please use 'weights' instead.
+  warnings.warn(
+/media02/nnthao15/miniconda3/lib/python3.13/site-packages/torchvision/models/_utils.py:223: UserWarning: Arguments other than a weight enum or `None` for 'weights' are deprecated since 0.13 and may be removed in the future. The current behavior is equivalent to passing `weights=ResNet50_Weights.IMAGENET1K_V1`. You can also use `weights=ResNet50_Weights.DEFAULT` to get the most up-to-date weights.
+  warnings.warn(msg)
+slurmstepd: error: *** JOB 59188 ON gpu04 CANCELLED AT 2026-02-07T09:32:55 ***

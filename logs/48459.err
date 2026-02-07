@@ -1,0 +1,21 @@
+mkdir: cannot create directory ‘/raid/job_48459’: Permission denied
+cp: target '/raid/job_48459/' is not a directory
+/media02/nnthao15/Cuong/C-SFDA/venv/lib/python3.10/site-packages/hydra/_internal/defaults_list.py:251: UserWarning: In 'root': Defaults list is missing `_self_`. See https://hydra.cc/docs/1.2/upgrades/1.0_to_1.1/default_composition_order for more information
+  warnings.warn(msg, UserWarning)
+[INFO] 2025-11-28 01:16:54 main_csfda.py:96 Dataset: VISDA-C, Source domains: ['train'], Target domains: ['validation'], Pipeline: target
+[INFO] 2025-11-28 01:16:54 target_csfda.py:161 Start target training on train-validation...
+Error executing job with overrides: ['train_source=false', 'seed=2022', 'data.dataset=VISDA-C', 'data.data_root=/raid/job_48459', 'data.source_domains=[train]', 'data.target_domains=[validation]', 'data.batch_size=64', 'data.workers=4', 'model_src.arch=resnet101', 'model_tta.src_log_dir=./checkpoint/VISDA-C', 'learn.epochs=25', 'optim.lr=2e-4', 'multiprocessing_distributed=false', 'use_wandb=false']
+Traceback (most recent call last):
+  File "/media02/nnthao15/Cuong/C-SFDA/main_csfda.py", line 45, in main
+    main_worker(args.gpu, ngpus_per_node, args)
+  File "/media02/nnthao15/Cuong/C-SFDA/main_csfda.py", line 141, in main_worker
+    train_target_csfda(args)
+  File "/media02/nnthao15/Cuong/C-SFDA/target_csfda.py", line 170, in train_target_domain
+    dummy_dataset = ImageList(os.path.join(args.data.image_root, args.data.tgt_domain), label_file)
+  File "/media02/nnthao15/Cuong/C-SFDA/image_list.py", line 28, in __init__
+    self.build_index(label_file) if label_file else pseudo_item_list
+  File "/media02/nnthao15/Cuong/C-SFDA/image_list.py", line 41, in build_index
+    with open(label_file, "r") as fd:
+FileNotFoundError: [Errno 2] No such file or directory: '/raid/job_48459/VISDA-C/validation_list.txt'
+
+Set the environment variable HYDRA_FULL_ERROR=1 for a complete stack trace.

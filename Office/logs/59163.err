@@ -1,0 +1,16 @@
+/var/spool/slurm/d/job59163/slurm_script: line 15: cd: /media02/nnthao15/Cuong/CProxy-SFDA/Office: No such file or directory
+
+EnvironmentLocationNotFound: Not a conda environment: /media02/nnthao15/Cuong/C-SFDA/Office/venv
+
+Traceback (most recent call last):
+  File "/media02/nnthao15/Cuong/C-SFDA/Office/image_source.py", line 12, in <module>
+    from data_list import ImageList
+ModuleNotFoundError: No module named 'data_list'
+Traceback (most recent call last):
+  File "/media02/nnthao15/Cuong/C-SFDA/Office/image_source.py", line 12, in <module>
+    from data_list import ImageList
+ModuleNotFoundError: No module named 'data_list'
+Traceback (most recent call last):
+  File "/media02/nnthao15/Cuong/C-SFDA/Office/image_source.py", line 12, in <module>
+    from data_list import ImageList
+ModuleNotFoundError: No module named 'data_list'

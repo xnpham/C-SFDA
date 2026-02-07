@@ -1,0 +1,26 @@
+==========================================
+gpu_id:0
+s:0
+t:1
+max_epoch:100
+batch_size:32
+worker:4
+dset:office
+lr:0.01
+net:resnet50
+seed:2024
+bottleneck:256
+epsilon:1e-05
+layer:wn
+classifier:bn
+smooth:0.1
+output:ckpt/source_31/
+da:uda
+trte:val
+class_num:31
+s_dset_path:../data/office/amazon_list.txt
+test_dset_path:../data/office/dslr_list.txt
+output_dir_src:ckpt/source_31/uda/office/A
+name_src:A
+out_file:<_io.TextIOWrapper name='ckpt/source_31/uda/office/A/log.txt' mode='w' encoding='UTF-8'>
+
