@@ -184,27 +184,29 @@ def train_target_domain(args):
     src_model = Classifier(args.model_src, checkpoint_path)
     ema_model = Classifier(args.model_src, checkpoint_path)       ## For contrastive loss
     
+    # TODO: Check this model method
     model = CSFDA_Model(
         src_model,
         ema_model,
-        m=args.model_tta.m,
+        m=args.model_tta.m, # m is the ema coefficient
     ).cuda()
 
+    # TODO: Check the distributed mode later
     if args.distributed:
         model = torch.nn.SyncBatchNorm.convert_sync_batchnorm(model)
         model = CustomDistributedDataParallel(model, device_ids=[args.gpu])
     logging.info(f"1 - Created target model")
 
     ## Validation Data
-    val_transform   = get_augmentation("test")
-    train_transform = get_augmentation_versions(args)
+    val_transform   = get_augmentation("test") # test is the name of type aug
     label_file  = os.path.join(args.data.image_root, f"{args.data.tgt_domain}_list.txt")
-    val_dataset = ImageList(
+    val_dataset = ImageList( # Imagelist is dataset class that basically also perform transformations
         image_root=os.path.join(args.data.image_root, args.data.tgt_domain),
         label_file=label_file,
         transform =val_transform,
     )
     
+    # Basically a distributed component for dataloader
     val_sampler = (
         DistributedSampler(val_dataset, shuffle=False) if args.distributed else None
     )
@@ -241,6 +243,7 @@ def train_target_domain(args):
     logging.info("3 - Created train/val loader")
 
     ### Define loss function (criterion) and optimizer   
+    # The SGD optimizer with different learning rates for backbone (feature extractor) and extra layers (classifier)
     optimizer = get_target_optimizer(model, args)
     logging.info("4 -- Created Optimizer")
 
